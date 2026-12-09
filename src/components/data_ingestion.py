@@ -9,9 +9,9 @@ from dataclasses import dataclass
 
 @dataclass
 class DataIngestionConfig:
-    train_data_path = os.path.join("artifacts", "train_data")
-    test_data_path = os.path.join("artifacts", "test_data")
-    raw_data_path = os.path.join("artifacts", "raw_data")
+    train_data_path:str = os.path.join("artifacts", "train_data.csv")
+    test_data_path:str = os.path.join("artifacts", "test_data.csv")
+    raw_data_path:str = os.path.join("artifacts", "raw_data.csv")
 
 class DataIngestion:
     def __init__(self):
@@ -21,17 +21,15 @@ class DataIngestion:
         try:
             logging.info("Data Ingestion Started!!!")
             df = pd.read_csv("notebook\data\StudentsPerformance.csv")
-            os.makedirs(self.data_artifacts.raw_data_path, exist_ok = True)
-            df.to_csv(os.path.join(self.data_artifacts.raw_data_path,"raw_data.csv"), index=False, header=True)
+            os.makedirs("artifacts", exist_ok = True)
+            df.to_csv(self.data_artifacts.raw_data_path, index=False, header=True)
             logging.info("Created raw_data.csv file and save Raw data.")
-            train_set, test_set  = train_test_split(df, train_size = 0.8, test_size = 0.2, random_state = 42)
+            train_set, test_set  = train_test_split(df, test_size = 0.2, random_state = 42)
             logging.info("Train Test split completed")
-            os.makedirs(self.data_artifacts.train_data_path, exist_ok = True)
-            os.makedirs(self.data_artifacts.test_data_path, exist_ok = True)
-            train_set.to_csv(os.path.join(self.data_artifacts.train_data_path,"train_data.csv"), index = False)
-            test_set.to_csv(os.path.join(self.data_artifacts.test_data_path,"test_data.csv"), index = False)
+            train_set.to_csv(self.data_artifacts.train_data_path, index = False, header = True)
+            test_set.to_csv(self.data_artifacts.test_data_path, index = False, header = True)
             logging.info("Saved train_data.csv and test_data.csv")
-            return (train_set, test_set)
+            return (self.data_artifacts.train_data_path, self.data_artifacts.test_data_path)
         except Exception as e:
             logging.error(error_message_detail(e, sys))
             raise CustromException(e, sys)
