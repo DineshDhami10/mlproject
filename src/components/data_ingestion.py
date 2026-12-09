@@ -3,7 +3,7 @@ import sys
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from src.logger import logging
-from src.exception import CustromException, error_message_detail
+from src.exception import CustomException, error_message_detail
 from dataclasses import dataclass
 
 
@@ -32,4 +32,4 @@ class DataIngestion:
             return (self.data_artifacts.train_data_path, self.data_artifacts.test_data_path)
         except Exception as e:
             logging.error(error_message_detail(e, sys))
-            raise CustromException(e, sys)
+            raise CustomException(e, sys)
