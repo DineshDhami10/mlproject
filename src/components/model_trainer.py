@@ -19,6 +19,7 @@ from sklearn.metrics import r2_score
 
 from logger import logging
 from exception import CustomException, error_message_detail
+from utils import evaluate_models
 
 @dataclass
 class ModelTrainerConfig:
@@ -28,9 +29,30 @@ class ModelTrainer:
     def __init__(self):
         self.model_trainer_config = ModelTrainerConfig.model_trained_file_path
 
-    def train_model(self, train, test, preprocessor_path):
+    def initiate_model_trainer(self, train_arr, test_arr, preprocessor_path):
         try:
-            pass
+            X_train, y_train, X_test, y_test = (
+                train_arr[:,:-1],
+                train_arr[:, -1],
+                test_arr[:,:-1],
+                test_arr[:,-1]
+            )
+            models = {
+                "Linear Regression": LinearRegression(),
+                "SVR": SVR(),
+                "Decision Tree": DecisionTreeRegressor(),
+                "Random Forest": RandomForestRegressor(),
+                "XGBoost": XGBRegressor(),
+                "Ada Boost":AdaBoostRegressor(),
+                "Gradient Boost": GradientBoostingRegressor(),
+                "K Neighbors":KNeighborsRegressor()
+            }
+
+            model_report:dict = evaluate_models(X_train,y_train, X_test, y_test, models)
+
+            best_model_score = max(sorted(model_report.values()))
+
+
         except Exception as e:
             logging.error(error_message_detail(e,sys))
             CustomException(e,sys)
