@@ -19,7 +19,7 @@ from sklearn.metrics import r2_score
 
 from logger import logging
 from exception import CustomException, error_message_detail
-from utils import evaluate_models
+from utils import evaluate_models, save_object
 
 @dataclass
 class ModelTrainerConfig:
@@ -27,7 +27,7 @@ class ModelTrainerConfig:
 
 class ModelTrainer:
     def __init__(self):
-        self.model_trainer_config = ModelTrainerConfig.model_trained_file_path
+        self.model_trainer_config = ModelTrainerConfig()
 
     def initiate_model_trainer(self, train_arr, test_arr, preprocessor_path):
         try:
@@ -52,6 +52,20 @@ class ModelTrainer:
 
             best_model_score = max(sorted(model_report.values()))
 
+            best_model_name = list(model_report.keys())[model_report.values().index(best_model_score)]
+
+            best_model = models[best_model_name]
+
+            if best_model_score <0.6:
+                logging.error("No Best Model found")
+                raise CustomException("No Best Model found")
+
+            save_object(self.model_trainer_config.model_trained_file_path, best_model)
+
+            predicted = best_model.predict(X_test)
+            r2_square = r2_score(y_test, predicted)
+
+            return r2_square
 
         except Exception as e:
             logging.error(error_message_detail(e,sys))
