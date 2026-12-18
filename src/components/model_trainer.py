@@ -17,9 +17,9 @@ from sklearn.ensemble import (
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.metrics import r2_score
 
-from logger import logging
-from exception import CustomException, error_message_detail
-from utils import evaluate_models, save_object
+from src.logger import logging
+from src.exception import CustomException, error_message_detail
+from src.utils import evaluate_models, save_object
 
 @dataclass
 class ModelTrainerConfig:
@@ -49,15 +49,43 @@ class ModelTrainer:
                 "Gradient Boost": GradientBoostingRegressor(),
                 "K Neighbors":KNeighborsRegressor()
             }
+
+            params = {
+                "Linear Regression" :{},
+                "Ada Boost": {},
+                "K Neighbors": {},
+                # "SVR":{},
+                "SVR": {
+                    "degree": [3, 5, 7]
+                },
+                "Decision Tree":{
+                    "criterion":["absolute_error","friedman_mse", "poisson", "squared_error"], 
+                    "max_features":["log2","sqrt"]                        
+                },
+                "Random Forest":{
+                    "criterion":["squared_error","poisson","friedman_mse","absolute_error"],
+                    "max_features":["sqrt","log2"],
+                    "n_estimators": [6, 36, 50, 80, 100, 126, 256]
+                },
+                "XGBoost":{
+                    "n_estimators":[50,100, 125, 150],
+                    "learning_rate":[0.05, 0.075,0.125]            
+                },
+                "Gradient Boost": {
+                    "learning_rate":[0.02, 0.05, 0.075, 0.125],
+                    "criterion":["friedman_mse","squared_error"],
+                    "n_estimators":[50, 75, 100, 125, 150, 175]
+                }
+            }
             logging.info("All model evaluate")
-            model_report:dict = evaluate_models(X_train,y_train, X_test, y_test, models)
+            model_report:dict = evaluate_models(X_train,y_train, X_test, y_test, models, param=params)
             logging.info("All model evaluated Successfully.")
             logging.info("Captured Model name and r2_score of X_train prediction data.")
 
             best_model_score = max(sorted(model_report.values()))
             logging.info("Best Model Score:{0}".format(best_model_score))
 
-            best_model_name = list(model_report.keys())[model_report.values().index(best_model_score)]
+            best_model_name = list(model_report.keys())[list(model_report.values()).index(best_model_score)]
             logging.info("Best Model Score:{0}".format(best_model_name))
 
             best_model = models[best_model_name]

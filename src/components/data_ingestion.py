@@ -5,6 +5,8 @@ from sklearn.model_selection import train_test_split
 from src.logger import logging
 from src.exception import CustomException, error_message_detail
 from dataclasses import dataclass
+from src.components.data_transformation import DataTranformation
+from src.components.model_trainer import ModelTrainer
 
 
 @dataclass
@@ -33,3 +35,13 @@ class DataIngestion:
         except Exception as e:
             logging.error(error_message_detail(e, sys))
             raise CustomException(e, sys)
+
+if __name__ == "__main__":
+    obj = DataIngestion()
+    train_data, test_data=obj.initialize_data_ingestion()
+
+    data_transformation = DataTranformation()
+    train_arr, test_arr, _ = data_transformation.initiate_data_tranformation(train_path=train_data, test_path=test_data)
+
+    modeltrainer = ModelTrainer()
+    print(modeltrainer.initiate_model_trainer(train_arr=train_arr, test_arr=test_arr,preprocessor_path=_))

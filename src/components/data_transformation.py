@@ -7,9 +7,9 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
-from exception import CustomException, error_message_detail
-from logger import logging
-from utils import save_object
+from src.exception import CustomException, error_message_detail
+from src.logger import logging
+from src.utils import save_object
 
 @dataclass
 class DataTransformationConfig():
@@ -21,7 +21,7 @@ class DataTranformation():
 
     def get_data_tranformer_object(self):
         try:
-            numerical_columns =["reading_score", "writing_score"]
+            numerical_columns =["reading score", "writing score"]
             categorical_columns=["gender", "race/ethnicity", "parental level of education", "lunch", "test preparation course"]
 
             num_pipeline = Pipeline(
@@ -74,8 +74,8 @@ class DataTranformation():
             train_features_arr = preprocessing_obj.fit_transform(train_features_df)
             test_features_arr = preprocessing_obj.transform(test_features_df)
 
-            train_arr = np.concatenate(train_features_arr, np.array(train_target_df),axis=1)
-            test_arr = np.concatenate(test_features_arr, np.array(test_target_df), axis=1)
+            train_arr = np.concatenate((train_features_arr, np.array(train_target_df).reshape(-1,1)), axis=1)
+            test_arr = np.concatenate((test_features_arr, np.array(test_target_df).reshape(-1, 1)), axis=1)
 
             save_object(
                 self.data_transformation_config.preprocessing_obj_file_path,
