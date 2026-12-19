@@ -48,3 +48,11 @@ def evaluate_models(X_train, y_train, X_test, y_test, models, param):
     except Exception as e:
         logging.info(error_message_detail(e,sys))
         raise CustomException(e,sys)
+
+def load_object(file_path):
+    try:
+        with open(file_path, "rb") as file_obj:
+            return dill.load(file_obj)
+    except Exception as e:
+        logging.error(error_message_detail(e,sys))
+        raise CustomException(e,sys)
